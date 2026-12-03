@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ride the Bus — Classic Casino Table</title>
+    <!-- Google Fonts: Inter for crisp UI & Playfair Display for classic casino elegance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        felt: {
+                            light: '#166534',
+                            DEFAULT: '#0f4c29',
+                            dark: '#072b16',
+                        },
+                        brass: {
+                            light: '#fde68a',
+                            DEFAULT: '#d4af37',
+                            dark: '#927018',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Casino Felt & Table Styling */
+        body {
+            background-color: #062111;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .casino-felt {
+            background: radial-gradient(circle at 50% 42%, #196c3b 0%, #0d4625 58%, #062412 100%);
+            position: relative;
+        }
+
+        /* Subtle felt noise texture using CSS SVG pattern */
+        .casino-felt::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.055'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Stitched Gold Table Arc & Border */
+        .table-arc {
+            border: 2px dashed rgba(212, 175, 55, 0.32);
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.08), inset 0 0 40px rgba(0, 0, 0, 0.35);
+        }
+
+        /* 3D Card Flip Mechanics */
+        .card-perspective {
+            perspective: 1100px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45), 0 4px 10px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #8b1e24 0%, #5c1014 100%);
+            border: 4px solid #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Classic Diamond Lattice Pattern on Card Back */
+        .card-back-pattern {
+            width: calc(100% - 10px);
+            height: calc(100% - 10px);
+            border-radius: 0.45rem;
+            border: 1.5px solid rgba(253, 230, 138, 0.45);
+            background-color: #7a181e;
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(253, 230, 138, 0.14) 0, rgba(253, 230, 138, 0.14) 2px, transparent 2px, transparent 8px),
+                repeating-linear-gradient(-45deg, rgba(253, 230, 138, 0.14) 0, rgba(253, 230, 138, 0.14) 2px, transparent 2px, transparent 8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-front {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            transform: rotateY(180deg);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Active Slot Pulse Ring */
+        @keyframes pulseGold {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45);
+                border-color: rgba(212, 175, 55, 0.85);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(212, 175, 55, 0);
+                border-color: rgba(253, 230, 138, 1);
+            }
+        }
+
+        .slot-active {
+            animation: pulseGold 2s infinite;
+        }
+
+        /* Tactile Casino Button Styling */
+        .casino-btn {
+            transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4), 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+        .casino-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.4), 0 12px 20px rgba(0, 0, 0, 0.35);
+        }
+        .casino-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Card Shake on Wrong Guess */
+        @keyframes cardShake {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            20% { transform: rotateY(180deg) translateX(-7px) rotateZ(-2deg); }
+            40% { transform: rotateY(180deg) translateX(7px) rotateZ(2deg); }
+            60% { transform: rotateY(180deg) translateX(-5px) rotateZ(-1deg); }
+            80% { transform: rotateY(180deg) translateX(5px) rotateZ(1deg); }
+        }
+
+        .card-wrong-shake {
+            animation: cardShake 0.45s ease-in-out;
+            box-shadow: 0 0 0 4px #ef4444, 0 12px 28px rgba(239, 68, 68, 0.55) !important;
+        }
+
+        /* Card Glow on Correct Guess */
+        .card-correct-glow {
+            box-shadow: 0 0 0 3px #10b981, 0 10px 24px rgba(16, 185, 129, 0.4) !important;
+        }
+
+        /* Modal Backdrop Fade */
+        .modal-backdrop {
+            background: rgba(3, 18, 9, 0.78);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        /* Confetti Animation */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 60;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+    </style>
+</head>
+<body class="casino-felt min-h-screen text-slate-100 flex flex-col justify-between relative selection:bg-brass selection:text-slate-900">
+
+    <!-- =========================================================
+         DECORATIVE CASINO BACKGROUND PROPS (Non-interactive SVG)
+         ========================================================= -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <!-- Stitched Table Inner Arc -->
+        <div class="table-arc absolute -top-32 left-1/2 -translate-x-1/2 w-[140vw] max-w-[1350px] h-[72vh] rounded-b-[100%]"></div>
+
+        <!-- Top-Left: Stacked Casino Chips -->
+        <svg class="hidden sm:block absolute top-6 left-6 w-28 h-28 opacity-85 drop-shadow-2xl" viewBox="0 0 120 120">
+            <!-- Red Chip -->
+            <g transform="translate(38, 42)">
+                <circle cx="0" cy="4" r="26" fill="#450a0a"/>
+                <circle cx="0" cy="0" r="26" fill="#b91c1c" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="6 5"/>
+                <circle cx="0" cy="0" r="18" fill="none" stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <circle cx="0" cy="0" r="13" fill="#991b1b"/>
+            </g>
+            <!-- Blue Chip -->
+            <g transform="translate(76, 36)">
+                <circle cx="0" cy="4" r="24" fill="#172554"/>
+                <circle cx="0" cy="0" r="24" fill="#1d4ed8" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="6 5"/>
+                <circle cx="0" cy="0" r="16" fill="none" stroke="#93c5fd" stroke-width="1.2"/>
+                <circle cx="0" cy="0" r="11" fill="#1e40af"/>
+            </g>
+            <!-- Gold/Black High Roller Chip -->
+            <g transform="translate(56, 72)">
+                <circle cx="0" cy="4" r="25" fill="#090d16"/>
+                <circle cx="0" cy="0" r="25" fill="#1e293b" stroke="#d4af37" stroke-width="2.5" stroke-dasharray="6 5"/>
+                <circle cx="0" cy="0" r="17" fill="none" stroke="#fde68a" stroke-width="1.2"/>
+                <text x="0" y="4" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="bold" font-family="serif">$100</text>
+            </g>
+        </svg>
+
+        <!-- Top-Right: Pair of Casino Craps Dice -->
+        <svg class="hidden sm:block absolute top-7 right-7 w-28 h-28 opacity-90 drop-shadow-2xl" viewBox="0 0 120 120">
+            <!-- Die 1 (Tilted Left) -->
+            <g transform="translate(42, 46) rotate(-18)">
+                <rect x="-20" y="-20" width="40" height="40" rx="7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.2"/>
+                <circle cx="-10" cy="-10" r="3" fill="#ffffff"/>
+                <circle cx="10" cy="-10" r="3" fill="#ffffff"/>
+                <circle cx="0" cy="0" r="3" fill="#ffffff"/>
+                <circle cx="-10" cy="10" r="3" fill="#ffffff"/>
+                <circle cx="10" cy="10" r="3" fill="#ffffff"/>
+            </g>
+            <!-- Die 2 (Tilted Right) -->
+            <g transform="translate(80, 68) rotate(22)">
+                <rect x="-19" y="-19" width="38" height="38" rx="7" fill="#b91c1c" stroke="#fca5a5" stroke-width="1.2"/>
+                <circle cx="-9" cy="-9" r="3" fill="#ffffff"/>
+                <circle cx="9" cy="9" r="3" fill="#ffffff"/>
+            </g>
+        </svg>
+
+        <!-- Bottom-Left: Dealer Puck -->
+        <svg class="hidden md:block absolute bottom-6 left-8 w-24 h-24 opacity-80 drop-shadow-xl" viewBox="0 0 100 100">
+            <circle cx="50" cy="54" r="32" fill="#0f172a"/>
+            <circle cx="50" cy="50" r="32" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+            <circle cx="50" cy="50" r="25" fill="none" stroke="#94a3b8" stroke-width="1"/>
+            <text x="50" y="54" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800" letter-spacing="1">DEALER</text>
+        </svg>
+
+        <!-- Bottom-Right: Green & Gold Chips -->
+        <svg class="hidden md:block absolute bottom-6 right-8 w-28 h-24 opacity-80 drop-shadow-xl" viewBox="0 0 120 100">
+            <g transform="translate(45, 55)">
+                <circle cx="0" cy="4" r="23" fill="#052e16"/>
+                <circle cx="0" cy="0" r="23" fill="#15803d" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 5"/>
+                <circle cx="0" cy="0" r="14" fill="#166534"/>
+            </g>
+            <g transform="translate(82, 48)">
+                <circle cx="0" cy="4" r="23" fill="#451a03"/>
+                <circle cx="0" cy="0" r="23" fill="#d97706" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 5"/>
+                <circle cx="0" cy="0" r="14" fill="#b45309"/>
+            </g>
+        </svg>
+
+        <!-- Watermark Table Motto -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center opacity-[0.07] pointer-events-none select-none w-full px-4">
+            <p class="font-serif italic text-3xl sm:text-5xl md:text-6xl tracking-widest text-brass-light uppercase">
+                Ride The Bus
+            </p>
+            <p class="text-xs sm:text-sm tracking-[0.4em] text-brass-light uppercase mt-2">
+                Dealer Stands • Ace High • Ties Lose
+            </p>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TOP HEADER BAR (Visible during active game)
+         ========================================================= -->
+    <header id="gameHeader" class="relative z-10 w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between hidden">
+        <!-- Brand / Back to Menu -->
+        <button id="headerMenuBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/35 hover:bg-black/50 border border-brass/30 text-brass-light text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            <span>Menu</span>
+        </button>
+
+        <!-- Center Title & Streak -->
+        <div class="text-center">
+            <h1 class="font-serif text-lg sm:text-2xl font-bold text-brass-light tracking-wide drop-shadow">
+                Ride the Bus
+            </h1>
+            <p id="streakDisplay" class="text-[11px] sm:text-xs text-emerald-200/80 font-medium tracking-wider uppercase">
+                Wins: 0
+            </p>
+        </div>
+
+        <!-- Deck Counter & Rules Button -->
+        <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/40 border border-brass/30 shadow-inner" title="Cards remaining in the 52-card deck">
+                <!-- Mini Card Deck Icon -->
+                <div class="relative w-4 h-5">
+                    <div class="absolute inset-0 bg-red-800 border border-white/80 rounded-[2px] translate-x-[2px] -translate-y-[2px]"></div>
+                    <div class="absolute inset-0 bg-red-700 border border-white rounded-[2px]"></div>
+                </div>
+                <div class="text-left leading-tight">
+                    <span class="block text-[10px] uppercase tracking-wider text-emerald-200/70">Deck</span>
+                    <span id="deckCount" class="text-xs sm:text-sm font-bold text-white">52</span>
+                </div>
+            </div>
+
+            <button id="headerRulesBtn" class="p-2 rounded-xl bg-black/35 hover:bg-black/50 border border-brass/30 text-brass-light transition cursor-pointer" aria-label="Game Rules" title="How to Play">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         MAIN MENU SCREEN
+         ========================================================= -->
+    <main id="mainMenuScreen" class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8 text-center">
+        <div class="max-w-md w-full bg-black/45 backdrop-blur-md border-2 border-brass/50 rounded-3xl p-7 sm:p-9 shadow-2xl">
+            <!-- Decorative Card Fan Emblem -->
+            <div class="flex justify-center items-center mb-5">
+                <div class="relative h-20 w-32 flex justify-center items-center">
+                    <div class="w-12 h-16 bg-white rounded-lg shadow-lg border border-slate-300 flex flex-col items-center justify-center -rotate-12 -translate-x-5 text-slate-900 font-bold">
+                        <span class="text-sm leading-none">A</span>
+                        <span class="text-lg leading-none">♠</span>
+                    </div>
+                    <div class="w-12 h-16 bg-white rounded-lg shadow-xl border border-slate-300 flex flex-col items-center justify-center z-10 -translate-y-1 text-red-600 font-bold">
+                        <span class="text-sm leading-none">K</span>
+                        <span class="text-lg leading-none">♥</span>
+                    </div>
+                    <div class="w-12 h-16 bg-white rounded-lg shadow-lg border border-slate-300 flex flex-col items-center justify-center rotate-12 translate-x-5 text-red-600 font-bold">
+                        <span class="text-sm leading-none">Q</span>
+                        <span class="text-lg leading-none">♦</span>
+                    </div>
+                </div>
+            </div>
+
+            <span class="inline-block px-3 py-1 rounded-full bg-brass/15 border border-brass/40 text-brass-light text-xs font-semibold tracking-widest uppercase mb-2">
+                Classic Casino Edition
+            </span>
+            <h1 class="font-serif text-4xl sm:text-5xl font-extrabold text-white tracking-tight drop-shadow-md">
+                Ride the Bus
+            </h1>
+            <p class="mt-3 text-sm sm:text-base text-emerald-100/85 leading-relaxed">
+                Beat the dealer across four escalating rounds of intuition and luck. Survive all four cards to get off the bus!
+            </p>
+
+            <!-- 4-Round Quick Preview Pills -->
+            <div class="grid grid-cols-2 gap-2 mt-6 text-left text-xs">
+                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                    <span class="text-brass-light font-bold block">Round 1</span>
+                    <span class="text-slate-200">Red or Black</span>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                    <span class="text-brass-light font-bold block">Round 2</span>
+                    <span class="text-slate-200">Higher or Lower</span>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                    <span class="text-brass-light font-bold block">Round 3</span>
+                    <span class="text-slate-200">Inside or Outside</span>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                    <span class="text-brass-light font-bold block">Round 4</span>
+                    <span class="text-slate-200">Guess the Suit</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-7 flex flex-col gap-3">
+                <button id="startGameBtn" class="casino-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-extrabold text-lg tracking-wide uppercase cursor-pointer">
+                    Deal Cards &amp; Start
+                </button>
+                <button id="menuRulesBtn" class="w-full py-3 px-5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition cursor-pointer">
+                    How to Play &amp; Rules
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- =========================================================
+         ACTIVE GAME BOARD
+         ========================================================= -->
+    <section id="gameBoardScreen" class="relative z-10 flex-1 flex flex-col justify-between max-w-4xl w-full mx-auto px-3 sm:px-6 py-2 sm:py-4 hidden">
+
+        <!-- 4-Round Step Progress Tracker -->
+        <div class="w-full max-w-2xl mx-auto">
+            <div class="grid grid-cols-4 gap-2 sm:gap-3">
+                <div id="step-1" class="step-pill rounded-xl p-2 sm:p-2.5 text-center border transition-all duration-300 bg-black/40 border-brass text-brass-light">
+                    <div class="text-[10px] sm:text-xs uppercase tracking-wider opacity-80 font-semibold">Round 1</div>
+                    <div class="text-xs sm:text-sm font-bold truncate">Red / Black</div>
+                </div>
+                <div id="step-2" class="step-pill rounded-xl p-2 sm:p-2.5 text-center border transition-all duration-300 bg-black/25 border-white/10 text-slate-400">
+                    <div class="text-[10px] sm:text-xs uppercase tracking-wider opacity-80 font-semibold">Round 2</div>
+                    <div class="text-xs sm:text-sm font-bold truncate">High / Low</div>
+                </div>
+                <div id="step-3" class="step-pill rounded-xl p-2 sm:p-2.5 text-center border transition-all duration-300 bg-black/25 border-white/10 text-slate-400">
+                    <div class="text-[10px] sm:text-xs uppercase tracking-wider opacity-80 font-semibold">Round 3</div>
+                    <div class="text-xs sm:text-sm font-bold truncate">In / Out</div>
+                </div>
+                <div id="step-4" class="step-pill rounded-xl p-2 sm:p-2.5 text-center border transition-all duration-300 bg-black/25 border-white/10 text-slate-400">
+                    <div class="text-[10px] sm:text-xs uppercase tracking-wider opacity-80 font-semibold">Round 4</div>
+                    <div class="text-xs sm:text-sm font-bold truncate">The Suit</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 Card Slots Area -->
+        <div class="my-auto py-4 sm:py-6 flex flex-col items-center">
+            <div class="grid grid-cols-4 gap-2.5 sm:gap-5 md:gap-6 w-full max-w-3xl px-1">
+                <!-- Slot 1 -->
+                <div class="flex flex-col items-center">
+                    <div id="slot-container-0" class="card-perspective w-full aspect-[2.5/3.5] max-w-[155px] rounded-xl border-2 border-dashed border-brass/40 bg-black/20 p-1 transition-all duration-300">
+                        <div id="card-inner-0" class="card-inner">
+                            <div class="card-face card-back">
+                                <div class="card-back-pattern">
+                                    <span class="text-brass-light/60 font-serif text-lg sm:text-2xl">♠</span>
+                                </div>
+                            </div>
+                            <div id="card-front-0" class="card-face card-front flex flex-col justify-between p-2 sm:p-3">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <span id="slot-label-0" class="mt-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-brass-light">Card 1</span>
+                </div>
+
+                <!-- Slot 2 -->
+                <div class="flex flex-col items-center">
+                    <div id="slot-container-1" class="card-perspective w-full aspect-[2.5/3.5] max-w-[155px] rounded-xl border-2 border-dashed border-white/20 bg-black/20 p-1 transition-all duration-300">
+                        <div id="card-inner-1" class="card-inner">
+                            <div class="card-face card-back">
+                                <div class="card-back-pattern">
+                                    <span class="text-brass-light/60 font-serif text-lg sm:text-2xl">♥</span>
+                                </div>
+                            </div>
+                            <div id="card-front-1" class="card-face card-front flex flex-col justify-between p-2 sm:p-3">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <span id="slot-label-1" class="mt-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Card 2</span>
+                </div>
+
+                <!-- Slot 3 -->
+                <div class="flex flex-col items-center">
+                    <div id="slot-container-2" class="card-perspective w-full aspect-[2.5/3.5] max-w-[155px] rounded-xl border-2 border-dashed border-white/20 bg-black/20 p-1 transition-all duration-300">
+                        <div id="card-inner-2" class="card-inner">
+                            <div class="card-face card-back">
+                                <div class="card-back-pattern">
+                                    <span class="text-brass-light/60 font-serif text-lg sm:text-2xl">♣</span>
+                                </div>
+                            </div>
+                            <div id="card-front-2" class="card-face card-front flex flex-col justify-between p-2 sm:p-3">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <span id="slot-label-2" class="mt-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Card 3</span>
+                </div>
+
+                <!-- Slot 4 -->
+                <div class="flex flex-col items-center">
+                    <div id="slot-container-3" class="card-perspective w-full aspect-[2.5/3.5] max-w-[155px] rounded-xl border-2 border-dashed border-white/20 bg-black/20 p-1 transition-all duration-300">
+                        <div id="card-inner-3" class="card-inner">
+                            <div class="card-face card-back">
+                                <div class="card-back-pattern">
+                                    <span class="text-brass-light/60 font-serif text-lg sm:text-2xl">♦</span>
+                                </div>
+                            </div>
+                            <div id="card-front-3" class="card-face card-front flex flex-col justify-between p-2 sm:p-3">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <span id="slot-label-3" class="mt-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Card 4</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dealer Prompt & Action Control Panel -->
+        <div class="w-full max-w-2xl mx-auto bg-black/45 backdrop-blur-md border border-brass/35 rounded-3xl p-4 sm:p-6 shadow-2xl mb-2">
+            <!-- Prompt Header -->
+            <div class="text-center mb-4">
+                <div id="roundBadge" class="inline-block px-3 py-0.5 rounded-full bg-brass/20 text-brass-light text-xs font-bold uppercase tracking-widest mb-1">
+                    Round 1 of 4
+                </div>
+                <h2 id="promptTitle" class="font-serif text-xl sm:text-2xl font-bold text-white">
+                    Red or Black?
+                </h2>
+                <p id="promptSubtitle" class="text-xs sm:text-sm text-emerald-100/80 mt-1">
+                    Guess the color of the first card.
+                </p>
+            </div>
+
+            <!-- Dynamic Action Buttons Container -->
+            <div id="actionButtonsContainer" class="grid grid-cols-2 gap-3 sm:gap-4">
+                <!-- Populated dynamically per round -->
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         RULES MODAL
+         ========================================================= -->
+    <div id="rulesModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+        <div class="bg-slate-900 border-2 border-brass/60 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-slate-100 relative">
+            <button id="closeRulesBtn" class="absolute top-5 right-5 text-slate-400 hover:text-white p-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition cursor-pointer" aria-label="Close rules">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <h2 id="rulesModalTitle" class="font-serif text-2xl sm:text-3xl font-bold text-brass-light mb-2">
+                How to Play
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 mb-4">
+                Played with a standard 52-card deck (<strong class="text-white">Ace is High = 14</strong>, <strong class="text-white">2 is Low = 2</strong>). Guess all 4 cards in a row to win!
+            </p>
+
+            <div class="space-y-3 text-xs sm:text-sm">
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div class="font-bold text-brass-light">1. Red or Black</div>
+                    <p class="text-slate-300 mt-0.5">Guess whether the 1st card is <span class="text-red-400 font-semibold">Red (♥ ♦)</span> or <span class="text-slate-200 font-semibold">Black (♠ ♣)</span>.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div class="font-bold text-brass-light">2. Higher or Lower</div>
+                    <p class="text-slate-300 mt-0.5">Guess if the 2nd card is strictly higher or lower than Card 1. <span class="text-amber-300 font-semibold">Matching the exact rank counts as a loss!</span></p>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div class="font-bold text-brass-light">3. Inside or Outside</div>
+                    <p class="text-slate-300 mt-0.5">Guess if the 3rd card's rank falls strictly <em>between</em> Cards 1 &amp; 2 (Inside), or <em>beyond</em> them (Outside). <span class="text-amber-300 font-semibold">Matching either boundary card loses!</span></p>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div class="font-bold text-brass-light">4. Guess the Suit</div>
+                    <p class="text-slate-300 mt-0.5">Predict the exact suit of the 4th card: <span class="text-red-400 font-semibold">Hearts ♥</span>, <span class="text-red-400 font-semibold">Diamonds ♦</span>, <span class="text-slate-200 font-semibold">Clubs ♣</span>, or <span class="text-slate-200 font-semibold">Spades ♠</span>.</p>
+                </div>
+            </div>
+
+            <button id="gotItRulesBtn" class="casino-btn mt-6 w-full py-3 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 font-bold text-sm uppercase tracking-wider cursor-pointer">
+                Got It — Back to Table
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         GAME OVER / VICTORY END-OF-ROUND MODAL
+         ========================================================= -->
+    <div id="resultModal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
+        <div id="resultModalCard" class="bg-slate-900 border-2 border-red-500/70 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center text-slate-100 transform transition-all">
+            <!-- Status Icon Badge -->
+            <div id="resultBadgeIcon" class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-3xl">
+                🚌
+            </div>
+
+            <span id="resultRoundTag" class="inline-block px-3 py-1 rounded-full bg-red-500/15 text-red-300 text-xs font-bold uppercase tracking-widest mb-2">
+                Busted on Round 2
+            </span>
+
+            <h2 id="resultModalTitle" class="font-serif text-3xl sm:text-4xl font-extrabold text-white">
+                Game Over
+            </h2>
+
+            <p id="resultMessage" class="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
+                You guessed Higher, but the dealer drew a 4 of Spades.
+            </p>
+
+            <!-- Revealed Card Summary Pill -->
+            <div id="resultCardPreview" class="mt-5 inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-white text-slate-900 shadow-lg border border-slate-200">
+                <span id="resultCardRankSuit" class="text-2xl font-extrabold text-slate-900">4♠</span>
+                <span id="resultCardName" class="text-sm font-semibold text-slate-600">4 of Spades</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-7 flex flex-col sm:flex-row gap-3">
+                <button id="playAgainBtn" class="casino-btn flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-extrabold text-sm uppercase tracking-wider cursor-pointer">
+                    Play Again
+                </button>
+                <button id="resultMenuBtn" class="flex-1 py-3.5 px-5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-sm uppercase tracking-wider transition cursor-pointer">
+                    Main Menu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         GAME ENGINE & INTERACTION LOGIC
+         ========================================================= -->
+    <script>
+        /**
+         * Ride the Bus — Complete 4-Round Casino Card Game
+         * Features:
+         * - Standard 52-card deck with Fisher-Yates shuffle
+         * - Ace High (14), 2 Low (2); classic ties-lose rule
+         * - 3D card flip animations, audio feedback (Web Audio API), and responsive touch/mouse UI
+         */
+
+        // --- Card & Suit Definitions ---
+        const SUITS = [
+            { id: 'hearts',   name: 'Hearts',   symbol: '♥', color: 'red' },
+            { id: 'diamonds', name: 'Diamonds', symbol: '♦', color: 'red' },
+            { id: 'clubs',    name: 'Clubs',    symbol: '♣', color: 'black' },
+            { id: 'spades',   name: 'Spades',   symbol: '♠', color: 'black' }
+        ];
+
+        const RANKS = [
+            { value: 2,  label: '2',  name: '2' },
+            { value: 3,  label: '3',  name: '3' },
+            { value: 4,  label: '4',  name: '4' },
+            { value: 5,  label: '5',  name: '5' },
+            { value: 6,  label: '6',  name: '6' },
+            { value: 7,  label: '7',  name: '7' },
+            { value: 8,  label: '8',  name: '8' },
+            { value: 9,  label: '9',  name: '9' },
+            { value: 10, label: '10', name: '10' },
+            { value: 11, label: 'J',  name: 'Jack' },
+            { value: 12, label: 'Q',  name: 'Queen' },
+            { value: 13, label: 'K',  name: 'King' },
+            { value: 14, label: 'A',  name: 'Ace' }
+        ];
+
+        // --- Game State ---
+        const state = {
+            deck: [],
+            drawnCards: [],
+            currentRound: 1, // 1 to 4
+            isAnimating: false,
+            wins: 0
+        };
+
+        // --- DOM Element References ---
+        const dom = {
+            mainMenuScreen: document.getElementById('mainMenuScreen'),
+            gameBoardScreen: document.getElementById('gameBoardScreen'),
+            gameHeader: document.getElementById('gameHeader'),
+            deckCount: document.getElementById('deckCount'),
+            streakDisplay: document.getElementById('streakDisplay'),
+            roundBadge: document.getElementById('roundBadge'),
+            promptTitle: document.getElementById('promptTitle'),
+            promptSubtitle: document.getElementById('promptSubtitle'),
+            actionButtonsContainer: document.getElementById('actionButtonsContainer'),
+            rulesModal: document.getElementById('rulesModal'),
+            resultModal: document.getElementById('resultModal'),
+            resultModalCard: document.getElementById('resultModalCard'),
+            resultBadgeIcon: document.getElementById('resultBadgeIcon'),
+            resultRoundTag: document.getElementById('resultRoundTag'),
+            resultModalTitle: document.getElementById('resultModalTitle'),
+            resultMessage: document.getElementById('resultMessage'),
+            resultCardRankSuit: document.getElementById('resultCardRankSuit'),
+            resultCardName: document.getElementById('resultCardName')
+        };
+
+        // --- Subtle Web Audio Synthesizer for Tactile Card Sound Effects ---
+        const SoundFX = (() => {
+            let ctx = null;
+            function getContext() {
+                if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+                    ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                return ctx;
+            }
+            return {
+                playFlip() {
+                    try {
+                        const audio = getContext();
+                        if (!audio) return;
+                        const osc = audio.createOscillator();
+                        const gain = audio.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(320, audio.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(140, audio.currentTime + 0.09);
+                        gain.gain.setValueAtTime(0.12, audio.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.09);
+                        osc.connect(gain);
+                        gain.connect(audio.destination);
+                        osc.start();
+                        osc.stop(audio.currentTime + 0.09);
+                    } catch (e) {}
+                },
+                playWin() {
+                    try {
+                        const audio = getContext();
+                        if (!audio) return;
+                        [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                            const osc = audio.createOscillator();
+                            const gain = audio.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, audio.currentTime + i * 0.09);
+                            gain.gain.setValueAtTime(0.12, audio.currentTime + i * 0.09);
+                            gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + i * 0.09 + 0.35);
+                            osc.connect(gain);
+                            gain.connect(audio.destination);
+                            osc.start(audio.currentTime + i * 0.09);
+                            osc.stop(audio.currentTime + i * 0.09 + 0.35);
+                        });
+                    } catch (e) {}
+                },
+                playLose() {
+                    try {
+                        const audio = getContext();
+                        if (!audio) return;
+                        [240, 185].forEach((freq, i) => {
+                            const osc = audio.createOscillator();
+                            const gain = audio.createGain();
+                            osc.type = 'sawtooth';
+                            osc.frequency.setValueAtTime(freq, audio.currentTime + i * 0.14);
+                            gain.gain.setValueAtTime(0.08, audio.currentTime + i * 0.14);
+                            gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + i * 0.14 + 0.28);
+                            osc.connect(gain);
+                            gain.connect(audio.destination);
+                            osc.start(audio.currentTime + i * 0.14);
+                            osc.stop(audio.currentTime + i * 0.14 + 0.28);
+                        });
+                    } catch (e) {}
+                }
+            };
+        })();
+
+        // --- Deck Management ---
+        function createShuffledDeck() {
+            const deck = [];
+            for (const suit of SUITS) {
+                for (const rank of RANKS) {
+                    deck.push({
+                        suit: suit.id,
+                        suitName: suit.name,
+                        symbol: suit.symbol,
+                        color: suit.color,
+                        value: rank.value,
+                        label: rank.label,
+                        rankName: rank.name,
+                        fullName: `${rank.name} of ${suit.name}`
+                    });
+                }
+            }
+            // Fisher-Yates unbiased shuffle
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            return deck;
+        }
+
+        function updateDeckCounter() {
+            dom.deckCount.textContent = state.deck.length;
+        }
+
+        // --- Screen Navigation ---
+        function showMainMenu() {
+            hideResultModal();
+            clearConfetti();
+            dom.gameBoardScreen.classList.add('hidden');
+            dom.gameHeader.classList.add('hidden');
+            dom.mainMenuScreen.classList.remove('hidden');
+        }
+
+        function startNewGame() {
+            hideResultModal();
+            clearConfetti();
+
+            // Fresh 52-card deck every new game
+            state.deck = createShuffledDeck();
+            state.drawnCards = [];
+            state.currentRound = 1;
+            state.isAnimating = false;
+
+            updateDeckCounter();
+            dom.streakDisplay.textContent = `Wins: ${state.wins}`;
+
+            // Switch views
+            dom.mainMenuScreen.classList.add('hidden');
+            dom.gameHeader.classList.remove('hidden');
+            dom.gameBoardScreen.classList.remove('hidden');
+
+            resetTableSlots();
+            renderRoundUI();
+        }
+
+        // --- Reset Visual Card Slots ---
+        function resetTableSlots() {
+            for (let i = 0; i < 4; i++) {
+                const container = document.getElementById(`slot-container-${i}`);
+                const inner = document.getElementById(`card-inner-${i}`);
+                const front = document.getElementById(`card-front-${i}`);
+                const label = document.getElementById(`slot-label-${i}`);
+
+                container.classList.remove('slot-active', 'border-brass', 'border-emerald-400/70', 'border-red-500');
+                container.classList.add(i === 0 ? 'border-brass/60' : 'border-white/20');
+
+                inner.classList.remove('is-flipped', 'card-wrong-shake', 'card-correct-glow');
+                front.innerHTML = '';
+
+                label.textContent = `Card ${i + 1}`;
+                label.className = i === 0
+                    ? 'mt-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-brass-light'
+                    : 'mt-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400';
+            }
+        }
+
+        // --- Render Playing Card Face HTML ---
+        function buildCardFrontHTML(card) {
+            const textColorClass = card.color === 'red' ? 'text-red-600' : 'text-slate-900';
+            return `
+                <div class="flex flex-col items-start leading-none ${textColorClass}">
+                    <span class="text-base sm:text-xl md:text-2xl font-extrabold tracking-tighter">${card.label}</span>
+                    <span class="text-sm sm:text-lg leading-none">${card.symbol}</span>
+                </div>
+                <div class="my-auto flex items-center justify-center ${textColorClass}">
+                    <span class="text-3xl sm:text-5xl md:text-6xl leading-none select-none">${card.symbol}</span>
+                </div>
+                <div class="flex flex-col items-end leading-none rotate-180 ${textColorClass}">
+                    <span class="text-base sm:text-xl md:text-2xl font-extrabold tracking-tighter">${card.label}</span>
+                    <span class="text-sm sm:text-lg leading-none">${card.symbol}</span>
+                </div>
+            `;
+        }
+
+        // --- Update Progress Tracker & Round Controls ---
+        function renderRoundUI() {
+            const r = state.currentRound;
+
+            // Update 4-step tracker pills
+            for (let step = 1; step <= 4; step++) {
+                const pill = document.getElementById(`step-${step}`);
+                if (step < r) {
+                    // Completed round
+                    pill.className = 'step-pill rounded-xl p-2 sm:p-2.5 text-center border transition-all duration-300 bg-emerald-950/70 border-emerald-400/60 text-emerald-300';
+                } else if (step === r) {
+                    // Current active round
+                    pill.className = 'step-pill rounded-xl p-2 sm:p-2.5 text-center border-2 transition-all duration-300 bg-black/55 border-brass text-brass-light shadow-lg scale-[1.02]';
+                } else {
+                    // Upcoming round
+                    pill.className = 'step-pill rounded-xl p-2 sm:p-2.5 text-center border transition-all duration-300 bg-black/25 border-white/10 text-slate-400';
+                }
+            }
+
+            // Highlight current active card slot
+            for (let i = 0; i < 4; i++) {
+                const container = document.getElementById(`slot-container-${i}`);
+                const label = document.getElementById(`slot-label-${i}`);
+                container.classList.remove('slot-active');
+                if (i === r - 1) {
+                    container.classList.add('slot-active');
+                    label.className = 'mt-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-brass-light';
+                }
+            }
+
+            dom.roundBadge.textContent = `Round ${r} of 4`;
+
+            // Configure Round-Specific Prompts & Action Buttons
+            if (r === 1) {
+                dom.promptTitle.textContent = 'Red or Black?';
+                dom.promptSubtitle.textContent = 'Will the 1st card be a Red suit (♥ ♦) or Black suit (♠ ♣)?';
+                dom.actionButtonsContainer.className = 'grid grid-cols-2 gap-3 sm:gap-4';
+                dom.actionButtonsContainer.innerHTML = `
+                    <button onclick="handleGuess('red')" class="casino-btn py-3.5 sm:py-4 px-4 rounded-2xl bg-gradient-to-b from-red-500 to-red-700 hover:from-red-400 hover:to-red-600 border border-red-300/40 text-white font-extrabold text-base sm:text-lg flex items-center justify-center gap-2.5 cursor-pointer">
+                        <span class="text-xl">♥♦</span>
+                        <span>RED</span>
+                    </button>
+                    <button onclick="handleGuess('black')" class="casino-btn py-3.5 sm:py-4 px-4 rounded-2xl bg-gradient-to-b from-slate-700 to-slate-900 hover:from-slate-600 hover:to-slate-800 border border-slate-400/40 text-white font-extrabold text-base sm:text-lg flex items-center justify-center gap-2.5 cursor-pointer">
+                        <span class="text-xl">♠♣</span>
+                        <span>BLACK</span>
+                    </button>
+                `;
+            } else if (r === 2) {
+                const c1 = state.drawnCards[0];
+                const c1Color = c1.color === 'red' ? 'text-red-400' : 'text-slate-200';
+                dom.promptTitle.textContent = 'Higher or Lower?';
+                dom.promptSubtitle.innerHTML = `Card 1 is <strong class="${c1Color}">${c1.label}${c1.symbol}</strong>. Equal rank loses!`;
+                dom.actionButtonsContainer.className = 'grid grid-cols-2 gap-3 sm:gap-4';
+                dom.actionButtonsContainer.innerHTML = `
+                    <button onclick="handleGuess('higher')" class="casino-btn py-3.5 sm:py-4 px-4 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 border border-emerald-300/40 text-white font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                        <span>HIGHER</span>
+                    </button>
+                    <button onclick="handleGuess('lower')" class="casino-btn py-3.5 sm:py-4 px-4 rounded-2xl bg-gradient-to-b from-amber-500 to-amber-700 hover:from-amber-400 hover:to-amber-600 border border-amber-300/40 text-white font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        <span>LOWER</span>
+                    </button>
+                `;
+            } else if (r === 3) {
+                const c1 = state.drawnCards[0];
+                const c2 = state.drawnCards[1];
+                const lowCard = c1.value <= c2.value ? c1 : c2;
+                const highCard = c1.value >= c2.value ? c1 : c2;
+                dom.promptTitle.textContent = 'Inside or Outside?';
+                dom.promptSubtitle.innerHTML = `Range: <strong class="text-brass-light">${lowCard.label}${lowCard.symbol}</strong> to <strong class="text-brass-light">${highCard.label}${highCard.symbol}</strong>. Matching either boundary loses!`;
+                dom.actionButtonsContainer.className = 'grid grid-cols-2 gap-3 sm:gap-4';
+                dom.actionButtonsContainer.innerHTML = `
+                    <button onclick="handleGuess('inside')" class="casino-btn py-3.5 sm:py-4 px-4 rounded-2xl bg-gradient-to-b from-sky-500 to-sky-700 hover:from-sky-400 hover:to-sky-600 border border-sky-300/40 text-white font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <span>→←</span>
+                        <span>INSIDE</span>
+                    </button>
+                    <button onclick="handleGuess('outside')" class="casino-btn py-3.5 sm:py-4 px-4 rounded-2xl bg-gradient-to-b from-purple-500 to-purple-700 hover:from-purple-400 hover:to-purple-600 border border-purple-300/40 text-white font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <span>←→</span>
+                        <span>OUTSIDE</span>
+                    </button>
+                `;
+            } else if (r === 4) {
+                dom.promptTitle.textContent = 'Guess the Suit!';
+                dom.promptSubtitle.textContent = 'Final card! Pick the exact suit to win the game.';
+                dom.actionButtonsContainer.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3';
+                dom.actionButtonsContainer.innerHTML = `
+                    <button onclick="handleGuess('hearts')" class="casino-btn py-3 sm:py-3.5 px-3 rounded-2xl bg-white hover:bg-red-50 border-2 border-red-200 text-red-600 font-extrabold text-sm sm:text-base flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span class="text-xl">♥</span>
+                        <span>Hearts</span>
+                    </button>
+                    <button onclick="handleGuess('diamonds')" class="casino-btn py-3 sm:py-3.5 px-3 rounded-2xl bg-white hover:bg-red-50 border-2 border-red-200 text-red-600 font-extrabold text-sm sm:text-base flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span class="text-xl">♦</span>
+                        <span>Diamonds</span>
+                    </button>
+                    <button onclick="handleGuess('clubs')" class="casino-btn py-3 sm:py-3.5 px-3 rounded-2xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-900 font-extrabold text-sm sm:text-base flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span class="text-xl">♣</span>
+                        <span>Clubs</span>
+                    </button>
+                    <button onclick="handleGuess('spades')" class="casino-btn py-3 sm:py-3.5 px-3 rounded-2xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-900 font-extrabold text-sm sm:text-base flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span class="text-xl">♠</span>
+                        <span>Spades</span>
+                    </button>
+                `;
+            }
+        }
+
+        // --- Evaluate Player's Guess ---
+        function evaluateGuess(round, guess, card) {
+            if (round === 1) {
+                return card.color === guess;
+            }
+            if (round === 2) {
+                const c1 = state.drawnCards[0];
+                if (card.value === c1.value) return false; // Equal rank loses
+                if (guess === 'higher') return card.value > c1.value;
+                if (guess === 'lower') return card.value < c1.value;
+            }
+            if (round === 3) {
+                const c1 = state.drawnCards[0];
+                const c2 = state.drawnCards[1];
+                const minVal = Math.min(c1.value, c2.value);
+                const maxVal = Math.max(c1.value, c2.value);
+                if (card.value === minVal || card.value === maxVal) return false; // Equal to boundary loses
+                if (guess === 'inside') return card.value > minVal && card.value < maxVal;
+                if (guess === 'outside') return card.value < minVal || card.value > maxVal;
+            }
+            if (round === 4) {
+                return card.suit === guess;
+            }
+            return false;
+        }
+
+        // --- Handle Player Choice & Card Reveal ---
+        function handleGuess(guess) {
+            if (state.isAnimating || state.deck.length === 0) return;
+            state.isAnimating = true;
+
+            // Disable buttons during card flip
+            const buttons = dom.actionButtonsContainer.querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true);
+
+            const roundIndex = state.currentRound - 1;
+            const drawnCard = state.deck.pop();
+            updateDeckCounter();
+
+            const isCorrect = evaluateGuess(state.currentRound, guess, drawnCard);
+            state.drawnCards.push(drawnCard);
+
+            // Populate card front & flip it
+            const container = document.getElementById(`slot-container-${roundIndex}`);
+            const inner = document.getElementById(`card-inner-${roundIndex}`);
+            const front = document.getElementById(`card-front-${roundIndex}`);
+            const label = document.getElementById(`slot-label-${roundIndex}`);
+
+            front.innerHTML = buildCardFrontHTML(drawnCard);
+            container.classList.remove('slot-active');
+
+            SoundFX.playFlip();
+            requestAnimationFrame(() => {
+                inner.classList.add('is-flipped');
+            });
+
+            // Wait for 3D flip animation to complete before resolving outcome
+            setTimeout(() => {
+                if (isCorrect) {
+                    inner.classList.add('card-correct-glow');
+                    container.classList.remove('border-white/20', 'border-brass/60');
+                    container.classList.add('border-emerald-400/80');
+                    label.textContent = `${drawnCard.label}${drawnCard.symbol}`;
+                    label.className = 'mt-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-300';
+
+                    if (state.currentRound === 4) {
+                        // Player won all 4 rounds!
+                        state.wins += 1;
+                        dom.streakDisplay.textContent = `Wins: ${state.wins}`;
+                        document.getElementById('step-4').className = 'step-pill rounded-xl p-2 sm:p-2.5 text-center border transition-all duration-300 bg-emerald-950/70 border-emerald-400/60 text-emerald-300';
+                        SoundFX.playWin();
+                        launchConfetti();
+                        setTimeout(() => {
+                            showEndModal(true, 4, guess, drawnCard);
+                            state.isAnimating = false;
+                        }, 550);
+                    } else {
+                        // Advance to next round
+                        state.currentRound += 1;
+                        renderRoundUI();
+                        state.isAnimating = false;
+                    }
+                } else {
+                    // Player guessed wrong -> Game Over
+                    inner.classList.add('card-wrong-shake');
+                    container.classList.remove('border-white/20', 'border-brass/60');
+                    container.classList.add('border-red-500');
+                    label.textContent = `${drawnCard.label}${drawnCard.symbol} ✕`;
+                    label.className = 'mt-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-red-400';
+
+                    SoundFX.playLose();
+                    setTimeout(() => {
+                        showEndModal(false, state.currentRound, guess, drawnCard);
+                        state.isAnimating = false;
+                    }, 750);
+                }
+            }, 680);
+        }
+
+        // --- End-of-Game Pop-Up Modal (Victory or Game Over) ---
+        function showEndModal(isVictory, roundReached, guess, card) {
+            const cardColorClass = card.color === 'red' ? 'text-red-600' : 'text-slate-900';
+            dom.resultCardRankSuit.textContent = `${card.label}${card.symbol}`;
+            dom.resultCardRankSuit.className = `text-2xl font-extrabold ${cardColorClass}`;
+            dom.resultCardName.textContent = card.fullName;
+
+            if (isVictory) {
+                dom.resultModalCard.className = 'bg-slate-900 border-2 border-brass rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center text-slate-100 transform transition-all';
+                dom.resultBadgeIcon.className = 'w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-3xl';
+                dom.resultBadgeIcon.textContent = '🏆';
+                dom.resultRoundTag.className = 'inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-widest mb-2';
+                dom.resultRoundTag.textContent = 'All 4 Rounds Cleared!';
+                dom.resultModalTitle.textContent = 'Off the Bus!';
+                dom.resultMessage.textContent = `Incredible call! You nailed ${card.suitName} on the final card and beat the table.`;
+            } else {
+                dom.resultModalCard.className = 'bg-slate-900 border-2 border-red-500/70 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center text-slate-100 transform transition-all';
+                dom.resultBadgeIcon.className = 'w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-3xl';
+                dom.resultBadgeIcon.textContent = '🚌';
+                dom.resultRoundTag.className = 'inline-block px-3 py-1 rounded-full bg-red-500/15 text-red-300 text-xs font-bold uppercase tracking-widest mb-2';
+                dom.resultRoundTag.textContent = `Busted on Round ${roundReached}`;
+                dom.resultModalTitle.textContent = 'Game Over';
+
+                const formattedGuess = guess.charAt(0).toUpperCase() + guess.slice(1);
+                let reasonNote = '';
+                if (roundReached === 2 && card.value === state.drawnCards[0].value) {
+                    reasonNote = ' (Matched rank — ties lose!)';
+                } else if (roundReached === 3 && (card.value === state.drawnCards[0].value || card.value === state.drawnCards[1].value)) {
+                    reasonNote = ' (Hit a boundary card — ties lose!)';
+                }
+
+                dom.resultMessage.textContent = `You guessed ${formattedGuess}, but the dealer flipped the ${card.fullName}${reasonNote}.`;
+            }
+
+            dom.resultModal.classList.remove('hidden');
+        }
+
+        function hideResultModal() {
+            dom.resultModal.classList.add('hidden');
+        }
+
+        // --- Victory Confetti Effect ---
+        function launchConfetti() {
+            clearConfetti();
+            const colors = ['#fbbf24', '#34d399', '#f87171', '#60a5fa', '#ffffff'];
+            for (let i = 0; i < 55; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece rounded-sm';
+                const size = Math.random() * 8 + 6;
+                piece.style.width = `${size}px`;
+                piece.style.height = `${size * 0.6}px`;
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = `${Math.random() * 2 + 2.2}s`;
+                piece.style.animationDelay = `${Math.random() * 0.4}s`;
+                document.body.appendChild(piece);
+            }
+        }
+
+        function clearConfetti() {
+            document.querySelectorAll('.confetti-piece').forEach(el => el.remove());
+        }
+
+        // --- Event Listeners ---
+        document.getElementById('startGameBtn').addEventListener('click', startNewGame);
+        document.getElementById('playAgainBtn').addEventListener('click', startNewGame);
+        document.getElementById('headerMenuBtn').addEventListener('click', showMainMenu);
+        document.getElementById('resultMenuBtn').addEventListener('click', showMainMenu);
+
+        // Rules Modal Controls
+        const openRules = () => dom.rulesModal.classList.remove('hidden');
+        const closeRules = () => dom.rulesModal.classList.add('hidden');
+
+        document.getElementById('menuRulesBtn').addEventListener('click', openRules);
+        document.getElementById('headerRulesBtn').addEventListener('click', openRules);
+        document.getElementById('closeRulesBtn').addEventListener('click', closeRules);
+        document.getElementById('gotItRulesBtn').addEventListener('click', closeRules);
+
+        // Close rules modal when clicking backdrop
+        dom.rulesModal.addEventListener('click', (e) => {
+            if (e.target === dom.rulesModal) closeRules();
+        });
+    </script>
+</body>
+</html>
